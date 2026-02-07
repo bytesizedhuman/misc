@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Happy Rose Day ❤️</title>
+
+  <style>
+    :root {
+      --rose-pink: #ff4f87;
+      --rose-light: #ffd1dc;
+      --rose-bg: #fff0f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      touch-action: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--rose-bg), var(--rose-light));
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      width: min(92%, 700px);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(255, 79, 135, 0.25);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      color: var(--rose-pink);
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      margin-bottom: 16px;
+      color: #666;
+    }
+
+    .message {
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .rose {
+      font-size: 2.5rem;
+      animation: float 2.5s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0); }
+    }
+
+    .button {
+      background: var(--rose-pink);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .secret {
+      margin-top: 14px;
+      font-size: 1rem;
+      color: var(--rose-pink);
+      display: none;
+    }
+
+    .floating {
+      position: fixed;
+      font-size: 22px;
+      pointer-events: none;
+      animation: fall linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+        opacity: 0.9;
+      }
+    }
+
+    #game {
+      display: none;
+      margin-top: 14px;
+    }
+
+    #basket {
+      font-size: 40px;
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .game-item {
+      position: fixed;
+      font-size: 24px;
+      animation: fall linear forwards;
+      z-index: 2;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: #999;
+    }
+
+    /* ===== WIN SCREEN WITH GIF ===== */
+
+    #winScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #ffe3ec, #ffb6c9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 10;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #winGif {
+      width: min(85vw, 320px);
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    #winText {
+      margin-top: 18px;
+      font-size: 1.8rem;
+      color: white;
+      opacity: 0;
+      animation: fadeIn 1s 0.6s forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="rose">🌹</div>
+    <h1>Happy Rose Day</h1>
+    <div class="subtitle">For someone who makes my world bloom</div>
+
+    <div class="message">
+      Like a rose adds beauty to a garden, you add warmth and happiness to my life.
+    </div>
+
+    <button class="button" onclick="startSurprise()">
+      Click for a surprise 💌
+    </button>
+
+    <div class="secret" id="secret">
+      For my kaju katli. 🌹❤️
+    </div>
+
+    <div id="game">
+      <h3>Catch the Love! 💕</h3>
+      <p>Score: <span id="score">0</span></p>
+      <div id="basket">🧺</div>
+    </div>
+
+    <footer>Made with love just for you</footer>
+  </div>
+
+  <div id="winScreen">
+    <img
+      id="winGif"
+      src="https://media.tenor.com/0cNM_9li440AAAAj/dudu-giving-flowers-bubu-flowers.gif"
+      alt="Cute flowers gif"
+    />
+    <div id="winText">You win my heart ❤️</div>
+  </div>
+
+  <script>
+    const secret = document.getElementById("secret");
+    const game = document.getElementById("game");
+    const basket = document.getElementById("basket");
+    const scoreEl = document.getElementById("score");
+    const winScreen = document.getElementById("winScreen");
+    const winGif = document.getElementById("winGif");
+
+    let score = 0;
+    let gameActive = false;
+
+    function startSurprise() {
+      secret.style.display = "block";
+      launchHearts();
+      setTimeout(launchRoses, 2000);
+      setTimeout(startGame, 4500);
+    }
+
+    function spawnFloating(symbol, duration = 3) {
+      const el = document.createElement("div");
+      el.className = "floating";
+      el.textContent = symbol;
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = duration + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }
+
+    function launchHearts() {
+      let i = 0;
+      const t = setInterval(() => {
+        spawnFloating("💖", 3);
+        if (++i > 15) clearInterval(t);
+      }, 120);
+    }
+
+    function launchRoses() {
+      let i = 0;
+      const t = setInterval(() => {
+        spawnFloating("🌹", 4);
+        if (++i > 12) clearInterval(t);
+      }, 200);
+    }
+
+    function startGame() {
+      game.style.display = "block";
+      gameActive = true;
+
+      moveBasket(window.innerWidth / 2);
+
+      document.addEventListener("mousemove", e => moveBasket(e.clientX));
+      document.addEventListener("touchmove", e => {
+        moveBasket(e.touches[0].clientX);
+      }, { passive: false });
+
+      const spawner = setInterval(() => {
+        if (!gameActive) return clearInterval(spawner);
+        spawnGameItem();
+      }, 900);
+    }
+
+    function moveBasket(x) {
+      basket.style.left = x + "px";
+      basket.style.transform = "translateX(-50%)";
+    }
+
+    function spawnGameItem() {
+      const item = document.createElement("div");
+      item.className = "game-item";
+      item.textContent = Math.random() > 0.5 ? "💖" : "🌹";
+      item.style.left = Math.random() * 100 + "vw";
+      item.style.animationDuration = "4s";
+      document.body.appendChild(item);
+
+      const hitCheck = setInterval(() => {
+        if (!gameActive) return clearInterval(hitCheck);
+
+        const a = item.getBoundingClientRect();
+        const b = basket.getBoundingClientRect();
+
+        if (
+          a.bottom >= b.top &&
+          a.left < b.right &&
+          a.right > b.left
+        ) {
+          item.remove();
+          clearInterval(hitCheck);
+          score++;
+          scoreEl.textContent = score;
+
+          if (score >= 7) triggerWin();
+        }
+      }, 50);
+
+      setTimeout(() => {
+        item.remove();
+        clearInterval(hitCheck);
+      }, 4000);
+    }
+
+    function triggerWin() {
+      gameActive = false;
+
+      // restart GIF so it plays from beginning
+      const src = winGif.src;
+      winGif.src = "";
+      winGif.src = src;
+
+      winScreen.style.display = "flex";
+    }
+  </script>
+</body>
+</html>
